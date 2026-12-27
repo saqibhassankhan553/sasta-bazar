@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Sasta Bazar Admin</title><link rel="icon" type="image/svg+xml" href="/icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Onest:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#0c1f1d;--bg:#fff6e4;--card:#fff;--mut:#5c5a4c;--line:#e9dcbe;--grn:#0d5c50;--gold:#f5bd42;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Onest,system-ui,sans-serif}
+h1,h2{margin:0;font-family:Unbounded,Onest,sans-serif;letter-spacing:-.045em;line-height:1.1}h1{font-size:clamp(26px,5vw,40px)}h2{font-size:24px}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--grn);outline-offset:2px}
+.btn{min-height:48px;padding:10px 22px;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:500;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}.btn:disabled{opacity:.5;cursor:default}.g{background:var(--grn)}.l{background:#f3e6ca;color:var(--ink)}.d{background:#fbe0dc;color:var(--red)}
+header{background:var(--gold);padding:18px 0 22px}.w{max-width:980px;margin:auto;padding:0 16px}.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top img{width:44px;height:44px}.top div{flex:1 1 190px}.top p{font-size:15px}
+label{display:grid;gap:5px;font-weight:500;font-size:15px}.f{width:100%;min-height:50px;padding:10px 16px;border:1px solid var(--line);border-radius:16px;background:#fff;font-weight:400;font-size:16px}
+#login{min-height:100dvh;display:grid;place-items:center;background:var(--gold);padding:16px}#login form{background:var(--bg);border-radius:32px;padding:30px 24px;width:min(420px,100%);display:grid;gap:15px}#login img{width:60px;height:60px}.row{display:flex;align-items:center;gap:10px}.row input{width:22px;height:22px;accent-color:var(--grn)}.lnk{border:0;background:none;text-decoration:underline;padding:8px;color:var(--mut)}
+.er{color:var(--red);font-weight:500;min-height:1.5em}.er.ok{color:var(--grn)}
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:24px 0 14px;flex-wrap:wrap}.mut{color:var(--mut)}
+.it{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;background:var(--card);border-radius:24px;padding:10px 14px 10px 10px;margin-bottom:10px}.it.h{opacity:.6}.pic{width:76px;height:76px;border-radius:18px;overflow:hidden;background:#f3e6ca;display:grid;grid-template:100%/100%;place-items:center}.pic img{width:100%;height:100%;object-fit:cover}.pic img.s{object-fit:contain;padding:9px}
+.it b{display:block;font-weight:600;line-height:1.25}.it small{color:var(--mut);font-size:15px}.tag{background:#fbe7b8;border-radius:99px;padding:1px 9px;font-size:13px;margin-left:6px;white-space:nowrap}.ac{display:flex;gap:6px}.ac button{min-height:44px;min-width:44px;border:0;border-radius:99px;background:#f3e6ca;padding:6px 16px;font-weight:500}.ac .m{padding:0}
+dialog{border:0;border-radius:30px;padding:24px;background:var(--bg);color:var(--ink);width:min(560px,calc(100% - 20px));max-height:calc(100dvh - 20px);overflow:auto}dialog::backdrop{background:#0c1f1dcc}dialog form{display:grid;gap:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.up{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:center}.up .pic{width:120px;height:120px;border-radius:24px}.up input[type=file]{position:absolute;opacity:0;width:1px;height:1px}.up label.btn{display:inline-flex;font-size:16px;cursor:pointer}.up label:focus-within{outline:3px solid var(--grn)}
+.end{background:#dff0e4;border-radius:16px;padding:11px 16px}.foot{display:flex;gap:8px;flex-wrap:wrap}.foot .btn{flex:1 1 130px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);transition:transform .3s;background:var(--ink);color:#fff;border-radius:99px;padding:13px 24px;z-index:9;max-width:calc(100% - 24px)}#toast.on{transform:translate(-50%,0)}
+@media(max-width:620px){.it{grid-template-columns:66px 1fr}.pic{width:66px;height:66px}.ac{grid-column:1/-1}.ac button:not(.m){flex:1}}
+</style>
+</head>
+<body>
+<div id="login" hidden><form id="lf"><img src="/icon.svg" alt=""><h1>Admin</h1><p class="mut">Log in to change your products.</p>
+<label>Email<input class="f" id="em" type="email" autocomplete="username" required></label><label>Password<input class="f" id="pw" type="password" autocomplete="current-password" required></label>
+<label class="row" style="display:flex"><input type="checkbox" id="kp">Keep me logged in on this device</label><p class="er" id="le" role="alert"></p><button class="btn g" id="lb">Log in</button><button type="button" class="lnk" id="fg">Forgot password?</button></form></div>
+<div id="app" hidden><header><div class="w top"><img src="/icon.svg" alt=""><div><h1>My shop</h1><p id="who"></p></div><a class="btn" href="/" target="_blank" rel="noopener">See website</a><button class="btn l" id="out">Log out</button></div></header>
+<main class="w"><div class="bar"><p class="mut" id="cnt"></p><button class="btn g" id="add">+ Add product</button></div><p class="er" id="ge" role="alert"></p><div id="list"></div><p class="mut" style="padding:14px 4px 90px">The order here is the order in your shop. Changes show on the website right after you save.</p></main></div>
+<dialog id="dg"><form id="pf" novalidate><h2 id="dt"></h2>
+<div class="up"><div class="pic" id="pv"></div><div style="display:grid;gap:8px;justify-items:start"><label class="btn l">Choose photo<input type="file" id="fl" accept="image/*"></label><button type="button" class="lnk" id="rm" hidden>Remove photo</button><span class="mut" id="fs" style="font-size:14px">A clear photo in daylight works best.</span></div></div>
+<label>Product name<input class="f" id="n" maxlength="80"></label>
+<label>Category<input class="f" id="c" list="cl" maxlength="30" placeholder="Clocks, Watches, Home"></label><datalist id="cl"></datalist>
+<label>Details (optional)<textarea class="f" id="t" rows="3" maxlength="900" placeholder="Size, colour, material, what is in the box"></textarea></label>
+<div class="two"><label>Price (Rs.)<input class="f" id="p" type="number" inputmode="numeric" min="1"></label><label>Discount %<input class="f" id="d" type="number" inputmode="numeric" min="0" max="90"></label></div>
+<p class="end" id="fin"></p><label id="al">Sample picture, used until you add a photo<select class="f" id="a"></select></label>
+<label class="row" style="display:flex"><input type="checkbox" id="sh">Show in the shop</label><label class="row" style="display:flex"><input type="checkbox" id="so">Sold out</label><p class="er" id="fe" role="alert"></p>
+<div class="foot"><button class="btn g" id="sv">Save</button><button type="button" class="btn l" id="cx">Cancel</button><button type="button" class="btn d" id="dl">Delete</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script>{
+const KEY='AIzaSyBi6oWQqlSuDLaK0ip-N6Xi85Or_AnLLfQ',DB='https://firestore.googleapis.com/v1/projects/sasta-bazar-f50a3/databases/(default)/documents/',ID='https://identitytoolkit.googleapis.com/v1/accounts:',$=i=>document.getElementById(i);
+const DEFAULTS=[
+{"n":"Walnut Wall Clock","c":"Clocks","p":12500,"d":30,"a":"wall clock"},
+{"n":"Silent Desk Clock","c":"Clocks","p":6500,"d":20,"a":"desk clock"},
+{"n":"Brass Mantel Clock","c":"Clocks","p":18500,"d":40,"a":"mantel clock"},
+{"n":"Classic Steel Watch","c":"Watches","p":24500,"d":50,"a":"steel watch"},
+{"n":"Minimal Leather Watch","c":"Watches","p":17500,"d":20,"a":"leather watch"},
+{"n":"Ceramic Vase Set","c":"Home","p":9500,"d":30,"a":"vase"},
+{"n":"Scented Candle Trio","c":"Home","p":7500,"d":0,"a":"candle"},
+{"n":"Woven Cushion Cover","c":"Home","p":4500,"d":0,"a":"cushion"},
+{"n":"Leather Desk Mat","c":"Desk","p":8500,"d":40,"a":"desk mat"},
+{"n":"Wooden Pen Holder","c":"Desk","p":3500,"d":20,"a":"pen holder"},
+{"n":"Gift Box: Tea & Mug","c":"Gifts","p":11000,"d":30,"a":"gift box"},
+{"n":"Personalised Notebook","c":"Gifts","p":4800,"d":50,"a":"notebook"}
+],ARTS=['wall clock','desk clock','mantel clock','steel watch','leather watch','vase','candle','cushion','desk mat','pen holder','gift box','notebook'];
+const money=v=>'Rs. '+Math.round(v).toLocaleString('en-PK'),now=x=>x.p*(100-(x.d||0))/100;
+let P=[],S=null,ed=-1,pic=null,busy=false,tt=0;
+const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),3000)};
+const WHY={INVALID_LOGIN_CREDENTIALS:'Email or password is wrong.',INVALID_PASSWORD:'Email or password is wrong.',EMAIL_NOT_FOUND:'Email or password is wrong.',INVALID_EMAIL:'Please check the email address.',USER_DISABLED:'This account is turned off in Firebase.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Please wait a few minutes.',PERMISSION_DENIED:'This account is not allowed to change the shop.'};
+const why=e=>WHY[String(e.message||'').split(' ')[0]]||(e instanceof TypeError?'No internet connection. Please try again.':'Something went wrong: '+(e.message||e));
+// --- login ---
+const store=()=>{for(const s of[localStorage,sessionStorage]){try{s.removeItem('sb-adm')}catch(e){}}if(S)try{(S.keep?localStorage:sessionStorage).setItem('sb-adm',JSON.stringify({rt:S.rt,em:S.em,keep:S.keep}))}catch(e){}};
+async function idp(m,b){const r=await fetch(ID+m+'?key='+KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);return j}
+async function renew(){const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+KEY,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:S.rt})}),j=await r.json();if(!r.ok){logout('Please log in again.');throw Error('Please log in again.')}S.t=j.id_token;S.rt=j.refresh_token;S.x=Date.now()+(+j.expires_in-120)*1000;store()}
+async function api(path,o={}){if(!S.t||Date.now()>S.x)await renew();const r=await fetch(DB+path,{...o,cache:'no-store',headers:{Authorization:'Bearer '+S.t,'Content-Type':'application/json'}});if(r.status===404&&!o.method)return null;const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error?.status||r.status);return j}
+function logout(m){S=null;store();P=[];$('app').hidden=true;$('login').hidden=false;if($('dg').open)$('dg').close();$('le').className='er';$('le').textContent=typeof m==='string'?m:'';$('pw').value=''}
+$('lf').onsubmit=async e=>{e.preventDefault();$('le').className='er';$('le').textContent='';$('lb').disabled=true;$('lb').textContent='Please wait…';try{const j=await idp('signInWithPassword',{email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true});S={t:j.idToken,rt:j.refreshToken,em:j.email,keep:$('kp').checked,x:Date.now()+(+j.expiresIn-120)*1000};store();$('pw').value='';await open()}catch(x){S=null;store();$('le').textContent=why(x)}$('lb').disabled=false;$('lb').textContent='Log in'};
+$('fg').onclick=async()=>{const m=$('em').value.trim();$('le').className='er';if(!m)return $('le').textContent='Write your email first, then press this again.';try{await idp('sendOobCode',{requestType:'PASSWORD_RESET',email:m});$('le').className='er ok';$('le').textContent='If this email has an account, a reset link is on its way. Check spam too.'}catch(x){$('le').textContent=why(x)}};
+$('out').onclick=()=>logout();
+// --- products ---
+async function open(){const j=await api('shop/products');P=j?JSON.parse(j.fields.json.stringValue):structuredClone(DEFAULTS);$('login').hidden=true;$('app').hidden=false;$('who').textContent=S.em;$('ge').textContent='';draw()}
+const save=l=>api('shop/products',{method:'PATCH',body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(l)},updated:{timestampValue:new Date().toISOString()}}})});
+const memo={};const photo=id=>memo[id]=memo[id]||api('photos/'+id).then(j=>j?.fields?.data?.stringValue||'').catch(()=>{delete memo[id];return''});
+function thumb(box,x){const i=new Image();i.alt='';if(/^ph:/.test(x.img||'')){photo(x.img.slice(3)).then(u=>{if(/^data:image\//.test(u))i.src=u})}else{i.className='s';i.src='/img/'+(ARTS.includes(x.a)?x.a:'gift box').replaceAll(' ','-')+'.webp'}box.replaceChildren(i)}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function draw(){$('cnt').textContent=P.length+(P.length===1?' product':' products');$('list').replaceChildren(...P.map((x,i)=>{const r=el('div','it'+(x.h?' h':'')),p=el('div','pic'),m=el('div'),a=el('div','ac');thumb(p,x);const b=el('b','',x.n);if(x.h)b.append(el('span','tag','Hidden'));if(x.o)b.append(el('span','tag','Sold out'));if(!/^ph:/.test(x.img||''))b.append(el('span','tag','No photo'));m.append(b,el('small','',`${x.c}, ${money(now(x))}${x.d?` (${x.d}% off)`:''}`));
+ const mv=(t,k,l)=>{const q=el('button','m',t);q.setAttribute('aria-label',l+' '+x.n);q.disabled=!P[i+k];q.onclick=()=>commit(L=>{[L[i],L[i+k]]=[L[i+k],L[i]]},'Order saved');return q},q=el('button','','Edit');q.setAttribute('aria-label','Edit '+x.n);q.onclick=()=>edit(i);a.append(mv('↑',-1,'Move up'),mv('↓',1,'Move down'),q);r.append(p,m,a);return r}));$('cl').replaceChildren(...[...new Set(P.map(x=>x.c))].map(c=>{const o=el('option');o.value=c;return o}))}
+async function commit(f,msg){if(busy)return false;busy=true;const L=structuredClone(P);f(L);try{await save(L);P=L;draw();toast(msg);$('ge').textContent='';busy=false;return true}catch(x){$('ge').textContent=why(x);busy=false;throw x}}
+const fin=()=>{const p=+$('p').value,d=Math.min(90,Math.max(0,+$('d').value||0));$('fin').textContent=p>0?(d?`Customer pays ${money(p*(100-d)/100)} (was ${money(p)})`:`Customer pays ${money(p)}`):'Write the price to see what the customer pays.'};$('p').oninput=$('d').oninput=fin;
+$('a').append(...ARTS.map(k=>{const o=el('option','',k);o.value=k;return o}));
+function view(){const has=pic?.data||/^ph:/.test(pic?.old||'');$('rm').hidden=!has;$('al').hidden=!!has;if(pic?.data){const i=new Image();i.alt='';i.src=pic.data;$('pv').replaceChildren(i)}else thumb($('pv'),{img:pic?.old||'',a:$('a').value})}$('a').onchange=view;
+let sure=0;function edit(i){ed=i;const x=P[i]||{n:'',c:'',p:'',d:0,a:'gift box',img:''};$('dt').textContent=i<0?'New product':'Edit product';$('n').value=x.n;$('c').value=x.c;$('p').value=x.p;$('d').value=x.d||0;$('a').value=ARTS.includes(x.a)?x.a:'gift box';$('sh').checked=!x.h;$('so').checked=!!x.o;$('t').value=x.t||'';$('fl').value='';$('fe').textContent='';$('fs').textContent='A clear photo in daylight works best.';$('dl').hidden=i<0;$('dl').textContent='Delete';sure=0;pic={old:x.img||'',data:''};view();fin();$('dg').showModal();$('dg').scrollTop=0}
+$('add').onclick=()=>edit(-1);$('cx').onclick=()=>$('dg').close();$('rm').onclick=()=>{pic={old:'',data:''};$('fl').value='';view()};
+// make the photo small enough to load fast
+$('fl').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('fs').textContent='Preparing photo…';$('sv').disabled=true;try{const b=await createImageBitmap(f,{imageOrientation:'from-image'});let m=1000,u='';for(const q of[.82,.72,.6,.5]){const k=Math.min(1,m/Math.max(b.width,b.height)),c=el('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.imageSmoothingQuality='high';g.drawImage(b,0,0,c.width,c.height);u=c.toDataURL('image/webp',q);if(!u.startsWith('data:image/webp'))u=c.toDataURL('image/jpeg',q);if(u.length<330000)break;m=Math.round(m*.86)}if(u.length>900000)throw 0;pic={old:pic.old,data:u};view();$('fs').textContent='Photo ready. Press Save.'}catch(x){$('fs').textContent='This photo could not be opened. Try a JPG photo or a screenshot of it.'}$('sv').disabled=false};
+$('pf').addEventListener('input',()=>{$('fe').textContent=''});
+$('pf').onsubmit=async e=>{e.preventDefault();const n=$('n').value.trim(),p=Math.round(+$('p').value),d=Math.min(90,Math.max(0,Math.round(+$('d').value||0))),bad=(t,i)=>{$('fe').textContent=t;$(i).focus()};if(!n)return bad('Please write the product name.','n');if(!(p>0))return bad('Please write the price.','p');if(P.some((x,i)=>i!==ed&&x.n.toLowerCase()===n.toLowerCase()))return bad('Another product already has this name.','n');
+ $('fe').textContent='';$('sv').disabled=true;$('sv').textContent='Saving…';const was=P[ed]?.img||'';try{let img=pic.old;if(pic.data){const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);await api('photos/'+id,{method:'PATCH',body:JSON.stringify({fields:{data:{stringValue:pic.data}}})});memo[id]=Promise.resolve(pic.data);img='ph:'+id;pic={old:img,data:''}}
+  const o={n,c:$('c').value.trim()||'Other',p,d,a:$('a').value,img};if(!$('sh').checked)o.h=1;if($('so').checked)o.o=1;if($('t').value.trim())o.t=$('t').value.trim();if(await commit(L=>{if(ed<0)L.unshift(o);else L[ed]=o},'Saved. It is on your website now.')){$('dg').close();if(/^ph:/.test(was)&&was!==img)api('photos/'+was.slice(3),{method:'DELETE'}).catch(()=>{})}}catch(x){$('fe').textContent=why(x)}$('sv').disabled=false;$('sv').textContent='Save'};
+$('dl').onclick=async()=>{if(!sure){sure=1;$('dl').textContent='Tap again to delete';return}const was=P[ed]?.img||'';try{if(await commit(L=>{L.splice(ed,1)},'Product deleted')){$('dg').close();if(/^ph:/.test(was))api('photos/'+was.slice(3),{method:'DELETE'}).catch(()=>{})}}catch(x){$('fe').textContent=why(x)}};
+(async()=>{let s=null;try{s=JSON.parse(localStorage.getItem('sb-adm')||sessionStorage.getItem('sb-adm'))}catch(e){}if(!s?.rt)return logout();S={...s,t:'',x:0};try{await open()}catch(x){if(S)logout(why(x))}})();
+}</script>
+</body>
+</html>
